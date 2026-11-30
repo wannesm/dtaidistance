@@ -113,7 +113,9 @@ Check the `__doc__` for information about the available arguments:
 A number of options are foreseen to early stop some paths the dynamic programming algorithm is exploring or tune
 the distance measure computation:
 
-- `window`: Only allow for shifts up to this amount away from the two diagonals.
+- `window`: For equal-length series and a positive window, indices `i` and `j`
+  may be matched only if `|i - j| < window`. With `window=1`, only matching
+  indices are allowed.
 - `max_dist`: Stop if the returned distance measure will be larger than this value.
 - `max_step`: Do not allow steps larger than this value.
 - `max_length_diff`: Return infinity if difference in length of two series is larger.
