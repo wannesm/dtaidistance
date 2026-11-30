@@ -68,8 +68,10 @@ known as a Sakoe-Chiba band).
 This reduces the complexity to the product of window size and
 largest sequence length:
 
--  ``window``: Only allow for shifts up to this amount away from the two
-   diagonals.
+-  ``window``: The band includes the start and end diagonals. For equal-length
+   series and a positive window, indices ``i`` and ``j`` may be matched only if
+   ``|i - j| < window``. For example, ``window=6`` allows shifts of up to five
+   time steps.
 
 A number of other options are foreseen to early stop some or all paths the
 dynamic programming algorithm is exploring:
