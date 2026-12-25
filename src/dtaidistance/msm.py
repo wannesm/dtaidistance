@@ -46,8 +46,8 @@ def distance(x, y, sm_cost=0.1):
         cost[0, j] = cost[0, j-1] + c(y[j], x[0], y[j-1])
 
     # main loop
-    for i in range(1, n):
-        for j in range(1, m):
+    for i in range(1, m):
+        for j in range(1, n):
             d = [cost[i - 1][j - 1] + abs(x[i] - y[j]),
                  cost[i - 1][j] + c(x[i], x[i - 1], y[j]),
                  cost[i][j - 1] + c(y[j], x[i], y[j - 1])]
