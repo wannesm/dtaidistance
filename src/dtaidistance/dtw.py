@@ -1171,7 +1171,12 @@ def warping_path_penalty(s1, s2, penalty_post=0, **kwargs):
     :returns DTW distance, the best path, DTW distance between 2 path elements, DTW matrix
     """
     dist, paths = warping_paths(s1, s2, **kwargs)
-    path = best_path(paths)
+    # A single skipped endpoint in the matrix does not say which series
+    # allows a trailing sample. Use the same relaxation for backtracking.
+    settings = kwargs.get('dtw_settings')
+    if settings is None and 'psi' in kwargs:
+        settings = DTWSettings(psi=kwargs['psi'])
+    path = best_path(paths, dtw_settings=settings)
 
     path_stepsize = []
     for i in range(1, len(path)):
