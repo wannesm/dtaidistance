@@ -88,6 +88,29 @@ def test_clustering_tree_ndim():
 
 
 @numpyonly
+@pytest.mark.parametrize("repeats, sample_size", [(1, None), (2, None), (2, 5)])
+def test_kmeansplusplus_limited_candidates(repeats, sample_size):
+    with util_numpy.test_uses_numpy() as np:
+        # There are three distinct series, but the last round can have
+        # fewer positive-distance candidates than the requested sample.
+        series = np.repeat([[0., 0.], [1., 1.], [2., 2.]], repeats, axis=0)
+        model = clustering.kmeans.KMeans(k=3, initialize_sample_size=sample_size,
+                                         show_progress=False, dists_options={"use_c": False})
+        groups, _ = model.fit(series, use_parallel=False)
+        assert sorted(sorted(g) for g in groups.values()) == [
+            list(range(i * repeats, (i + 1) * repeats)) for i in range(3)
+        ]
+
+
+@numpyonly
+def test_kmeansplusplus_too_many_centers():
+    with util_numpy.test_uses_numpy() as np:
+        model = clustering.kmeans.KMeans(k=3, show_progress=False)
+        with pytest.raises(ValueError, match="more centers than time series"):
+            model.fit(np.array([[0., 0.], [1., 1.]]), use_parallel=False)
+
+
+@numpyonly
 def test_kmeans_ndim():
     with util_numpy.test_uses_numpy() as np:
         np.random.seed(seed=3980)
