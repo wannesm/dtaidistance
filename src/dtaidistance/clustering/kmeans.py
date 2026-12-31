@@ -193,10 +193,12 @@ class KMeans(Medoids):
             else:
                 fn = dtw_ndim.distance_matrix
         indices = []
+        if self.k > len(series):
+            raise ValueError("Cannot choose more centers than time series")
         if self.initialize_sample_size is None:
-            n_samples = min(2 + int(math.log(self.k)), len(series) - self.k)
+            n_samples = min(2 + int(math.log(self.k)), max(1, len(series) - self.k))
         else:
-            n_samples = self.initialize_sample_size
+            n_samples = min(self.initialize_sample_size, len(series))
         dists = np.empty((n_samples, len(series)))
 
         # First center is chosen randomly
@@ -213,14 +215,17 @@ class KMeans(Medoids):
             if sum_min_dists == 0.0:
                 logger.warning('There are only {} < k={} different series'.format(k_idx, self.k))
                 weights = None
+                n_candidates = n_samples
             else:
                 weights = min_dists / sum_min_dists
-            idx_cand = np.random.choice(len(min_dists), size=n_samples, replace=False, p=weights)
+                # A center can put multiple series at zero DTW distance.
+                n_candidates = min(n_samples, np.count_nonzero(weights))
+            idx_cand = np.random.choice(len(min_dists), size=n_candidates, replace=False, p=weights)
             for s_idx, idx in enumerate(idx_cand):
                 dists[s_idx, :] = np.power(fn(series, block=((idx, idx + 1), (0, len(series)), False),
                                               compact=True, **self.dists_options), 2)
                 np.minimum(dists[s_idx, :], min_dists, out=dists[s_idx, :])
-            potentials = np.sum(dists, axis=1)
+            potentials = np.sum(dists[:n_candidates], axis=1)
             best_pot_idx = np.argmin(potentials)
             idx = idx_cand[best_pot_idx]
             min_dists[:] = dists[best_pot_idx, :]
