@@ -9,6 +9,22 @@ logger = logging.getLogger("be.kuleuven.dtai.distance")
 numpyonly = pytest.mark.skipif("util_numpy.test_without_numpy()")
 
 
+@numpyonly
+@pytest.mark.parametrize("as_settings", [False, True])
+def test_warping_path_penalty_relaxed_second_end(as_settings):
+    with util_numpy.test_uses_numpy():
+        s1 = [0, 1, 2]
+        s2 = [0, 1, 2, 20]
+        options = dict(psi=(0, 0, 0, 1))
+        if as_settings:
+            options = dict(dtw_settings=dtw.DTWSettings(**options))
+        distance, path, steps, _ = dtw.warping_path_penalty(
+            s1, s2, penalty_post=3, **options)
+        assert path == [(0, 0), (1, 1), (2, 2)]
+        assert distance == 0
+        assert steps == [0, 0]
+
+
 def test_expected_length1():
     block = ((1, 4), (3, 5))
     length = dtw._distance_matrix_length(block, 6)
